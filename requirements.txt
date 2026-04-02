@@ -1,0 +1,8 @@
+flask==3.0.3
+transformers==4.44.2
+torch==2.4.1
+torchaudio==2.4.1
+numpy
+soundfile
+pydub
+accelerate

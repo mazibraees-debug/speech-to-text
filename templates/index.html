@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Speech to Text – English</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3f37c9;
+            --success: #4cc9f0;
+            --error: #f72585;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2d3436;
+            --gray: #6c757d;
+        }
+
+        [data-theme="dark"] {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #e9ecef;
+            --gray: #adb5bd;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            transition: background 0.3s;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        button {
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-stop {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            background: #d91a6f;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .recording-wave {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            height: 60px;
+            margin: 1.5rem 0;
+        }
+
+        .bar {
+            width: 8px;
+            background: var(--primary);
+            border-radius: 4px;
+            animation: wave 1.2s infinite ease-in-out;
+            opacity: 0.4;
+        }
+
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; height: 70%; }
+        .bar:nth-child(4) { animation-delay: 0.3s; }
+        .bar:nth-child(5) { animation-delay: 0.4s; height: 60%; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.4); }
+            50%      { transform: scaleY(1.0); }
+        }
+
+        #status {
+            text-align: center;
+            font-weight: 600;
+            margin: 1rem 0;
+            min-height: 1.5em;
+        }
+
+        #status.success { color: var(--success); }
+        #status.error   { color: var(--error); }
+
+        #result {
+            margin-top: 2rem;
+            padding: 1.8rem;
+            background: rgba(67,97,238,0.05);
+            border-radius: 12px;
+            min-height: 180px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            border: 1px solid rgba(67,97,238,0.15);
+            font-size: 1.1rem;
+        }
+
+        .file-upload {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .custom-file-upload {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #e9ecef;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: 500;
+        }
+
+        .custom-file-upload:hover {
+            background: #dee2e6;
+        }
+
+        @media (max-width: 600px) {
+            .controls { flex-direction: column; }
+            button { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Speech to Text (English)</h1>
+
+    <div class="card">
+        <div class="controls">
+            <button id="recordBtn" class="btn-primary">
+                <i class="fas fa-microphone"></i> Start Recording
+            </button>
+            <button id="stopBtn" class="btn-stop" disabled>
+                <i class="fas fa-stop"></i> Stop & Transcribe
+            </button>
+        </div>
+
+        <div class="file-upload">
+            <label for="audioFile" class="custom-file-upload">
+                <i class="fas fa-upload"></i> Or Upload Audio File
+            </label>
+            <input type="file" id="audioFile" accept="audio/*" />
+            <button id="uploadBtn" class="btn-primary" style="margin-left: 1rem;">
+                <i class="fas fa-file-audio"></i> Transcribe File
+            </button>
+        </div>
+
+        <div id="status"></div>
+
+        <!-- Recording animation (shown only when recording) -->
+        <div id="waveContainer" class="recording-wave" style="display: none;">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+
+        <div id="result">
+            Transcription will appear here...
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
